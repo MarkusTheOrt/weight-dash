@@ -1,0 +1,25 @@
+[package]
+name = "weight-dash"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+aws-sign-v4 = { git = "https://github.com/MarkusTheOrt/aws-sign-v4", version = "0.3.0" }
+axum = { version = "0.8.8", features = ["json", "macros", "multipart"] }
+axum-extra = { version = "0.12.5", features = ["cookie", "typed-header"] }
+base64 = "0.22.1"
+chrono = { version = "0.4.44", features = ["serde"] }
+dotenvy = "0.15.7"
+hex = "0.4.3"
+rand = "0.10.0"
+rand_core = "0.10.0"
+reqwest = "0.13.2"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.149"
+sha256 = "1.6.0"
+sqlx = { version = "0.8.6", features = ["chrono", "postgres", "runtime-tokio-rustls", "uuid"] }
+tokio = { version = "1.50.0", features = ["full"] }
+tower-cookies = "0.11.0"
+tower-http = { version = "0.6.8", features = ["fs"] }
+uuid = { version = "1.22.0", features = ["serde", "v4"] }
+webauthn-rs = { version = "0.5.4", features = ["resident-key-support"] }
