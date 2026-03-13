@@ -32,6 +32,10 @@ pub async fn settings(
         .head(Some("Einstellungen"))?
         .header(Navigation::All)?
         .main(|c| c.settings_main(&api_keys))?
+        .dialog("settings", |b| b.gen_api_key_dialog())?
+        .dialog("new-key", |b| b.new_key_generated_dialog())?
+        .dialog("remove", |b| b.remove_key_dialog())?
+        .scripts(&["settings"])?
         .footer()?
         .into()))
 }

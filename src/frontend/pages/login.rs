@@ -13,7 +13,7 @@ pub async fn login(user: Option<User>) -> Result<Result<Html<String>, Redirect>,
             .head(Some("Login"))?
             .header(Navigation::None)?
             .login_form()?
-            .login_script()?
+            .scripts(&["login"])?
             .footer()?
             .into()))
     }

@@ -5,7 +5,7 @@ use axum::{
     extract::{DefaultBodyLimit, Multipart, Path, State},
     http::{HeaderMap, HeaderValue, StatusCode},
     response::{Html, Redirect},
-    routing::{get, post},
+    routing::{delete, get, post},
 };
 use chrono::Utc;
 use reqwest::{Url, header::AUTHORIZATION};
@@ -69,6 +69,8 @@ async fn main() -> Result {
         .route("/passkey/start_register/", post(passkey::start_register))
         .route("/passkey/finish_register/", post(passkey::finish_register))
         .route("/keys", post(api::generate_api_key))
+        .route("/keys/{key_id}", delete(api::delete_api_key))
+        .route("/entries/{entry_id}", delete(api::entries::delete_entry))
         .route("/login", get(frontend::pages::login))
         .route(
             "/passkey/start_authentication/",
@@ -115,7 +117,7 @@ pub async fn home(
         Weights,
         "SELECT w.id, w.user_id, w.weight, w.created_at, i.href, i.id as image_id, COUNT(*) over () as \"total_rows!\" \
         FROM weights w JOIN images i ON w.image = i.id \
-        WHERE user_id = $1",
+        WHERE user_id = $1 ORDER BY created_at ASC",
         user.id
     )
     .fetch_all(&mut *db_conn)
@@ -126,7 +128,9 @@ pub async fn home(
     Ok(Ok(HtmlBuilder::with_capacity(1024)
         .head(None)?
         .header(Navigation::All)?
-        .main(|b| b.entries_table(&weights))?
+        .main(|b| b.weights_graph(&weights)?.entries_table(&weights))?
+        .dialog("delete-entry", |b| b.remove_entry_dialogue())?
+        .scripts(&["main"])?
         .footer()?
         .into()))
 }
@@ -171,7 +175,7 @@ pub async fn new_entry(
                 .build()
                 .unwrap();
             let new_uuid = Uuid::new_v4();
-            let url = format!("https://wdash.nbg1.your-objectstorage.com/{new_uuid}.jpg");
+            let url = format!("https://nbg1.your-objectstorage.com/wdash/{new_uuid}.jpg");
             let bytes = field.bytes().await.unwrap().to_vec();
             let hash = sha256::digest(&bytes);
             let mut headers = HeaderMap::new();
@@ -183,7 +187,7 @@ pub async fn new_entry(
             headers.insert("X-Amz-Content-Sha256", hash.parse().unwrap());
             headers.insert(
                 "host",
-                HeaderValue::from_static("wdash.nbg1.your-objectstorage.com"),
+                HeaderValue::from_static("nbg1.your-objectstorage.com"),
             );
             let access_key = std::env::var("S3_ACCESS_KEY").unwrap();
             let secret_key = std::env::var("S3_SECRET_KEY").unwrap();

@@ -22,7 +22,7 @@ pub async fn register(
         .head(Some("Register"))?
         .header(Navigation::None)?
         .register_form()?
-        .register_script()?
+        .scripts(&["login"])?
         .footer()?
         .into()))
 }

@@ -6,19 +6,19 @@ use axum::{
 pub struct HtmlBuilder(String);
 
 pub mod widgets {
+    pub mod dialog;
     pub mod entries_table;
     pub mod footer;
     pub mod head;
     pub mod header;
     pub mod login_form;
     pub mod main;
+    pub mod main_dialogues;
     pub mod register_form;
+    pub mod scripts;
+    pub mod settings_dialogs;
     pub mod settings_main;
-}
-
-pub mod scripts {
-    pub mod login;
-    pub mod register;
+    pub mod weights_graph;
 }
 
 impl HtmlBuilder {

@@ -1,8 +1,15 @@
-use axum::{Json, extract::State};
+use axum::{
+    Json,
+    extract::{Path, State},
+};
 use chrono::Utc;
 use rand::Rng;
+use reqwest::StatusCode;
+use uuid::Uuid;
 
 use crate::{AppState, Result, auth::User};
+
+pub mod entries;
 
 #[derive(serde::Serialize, serde::Deserialize)]
 pub struct GenerateApiKeyBody {
@@ -34,4 +41,26 @@ pub async fn generate_api_key(
     .await?;
 
     Ok(Json(new_key))
+}
+
+pub async fn delete_api_key(
+    user: User,
+    State(app_state): State<AppState>,
+    Path(id): Path<Uuid>,
+) -> Result<StatusCode> {
+    let mut db_conn = app_state.db_pool.acquire().await?;
+
+    let rows = sqlx::query!(
+        "DELETE FROM api_keys WHERE id = $1 AND user_id = $2",
+        id,
+        user.id
+    )
+    .execute(&mut *db_conn)
+    .await?;
+
+    if rows.rows_affected() == 0 {
+        Ok(StatusCode::NOT_FOUND)
+    } else {
+        Ok(StatusCode::NO_CONTENT)
+    }
 }
