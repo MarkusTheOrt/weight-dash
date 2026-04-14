@@ -11,7 +11,7 @@ base64 = "0.22.1"
 chrono = { version = "0.4.44", features = ["serde"] }
 dotenvy = "0.15.7"
 hex = "0.4.3"
-rand = "0.10.0"
+rand = "0.10.1"
 rand_core = "0.10.0"
 reqwest = "0.13.2"
 serde = { version = "1.0.228", features = ["derive"] }
